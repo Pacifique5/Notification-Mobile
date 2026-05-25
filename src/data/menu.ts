@@ -1,0 +1,68 @@
+import { FoodItem } from '../types';
+
+export const MENU_ITEMS: FoodItem[] = [
+  {
+    id: '1',
+    name: 'Margherita Pizza',
+    description: 'Fresh tomato, mozzarella, and basil',
+    price: 12.99,
+    emoji: '🍕',
+    category: 'Main',
+  },
+  {
+    id: '2',
+    name: 'Classic Burger',
+    description: 'Beef patty, lettuce, tomato, and special sauce',
+    price: 9.99,
+    emoji: '🍔',
+    category: 'Main',
+  },
+  {
+    id: '3',
+    name: 'Caesar Salad',
+    description: 'Crisp romaine, parmesan, and creamy dressing',
+    price: 8.49,
+    emoji: '🥗',
+    category: 'Salad',
+  },
+  {
+    id: '4',
+    name: 'Spaghetti Carbonara',
+    description: 'Creamy pasta with bacon and parmesan',
+    price: 11.49,
+    emoji: '🍝',
+    category: 'Main',
+  },
+  {
+    id: '5',
+    name: 'Chicken Wings',
+    description: 'Crispy wings with your choice of sauce',
+    price: 7.99,
+    emoji: '🍗',
+    category: 'Starter',
+  },
+  {
+    id: '6',
+    name: 'Chocolate Brownie',
+    description: 'Warm brownie with vanilla ice cream',
+    price: 5.99,
+    emoji: '🍫',
+    category: 'Dessert',
+  },
+  {
+    id: '7',
+    name: 'Fresh Lemonade',
+    description: 'Homemade lemonade with mint',
+    price: 3.49,
+    emoji: '🍋',
+    category: 'Drink',
+  },
+  {
+    id: '8',
+    name: 'Sushi Platter',
+    description: 'Assorted rolls with soy sauce and wasabi',
+    price: 15.99,
+    emoji: '🍣',
+    category: 'Main',
+  },
+];
