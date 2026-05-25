@@ -15,7 +15,7 @@ export default function App() {
   return (
     <CartProvider>
       <NavigationContainer>
-        <StatusBar style="dark" />
+        <StatusBar style="light" />
         <Stack.Navigator
           screenOptions={{
             headerShown: false,

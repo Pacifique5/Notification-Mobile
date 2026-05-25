@@ -2,6 +2,7 @@ import 'dotenv/config';
 import cors from 'cors';
 import express from 'express';
 import nodemailer from 'nodemailer';
+import { buildEmailHtml, buildEmailText } from './emailTemplate.js';
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -46,37 +47,6 @@ function formatOrderSummary(items) {
     .join('\n');
 }
 
-function buildEmailHtml({ orderId, customer, items, totalPrice }) {
-  const rows = items
-    .map(
-      (item) =>
-        `<tr>
-          <td>${item.emoji} ${item.name}</td>
-          <td>x${item.quantity}</td>
-          <td>$${(item.price * item.quantity).toFixed(2)}</td>
-        </tr>`
-    )
-    .join('');
-
-  return `
-    <h2>Order confirmed — ${orderId}</h2>
-    <p>Hello <strong>${customer.name}</strong>,</p>
-    <p>Thank you for your order! Here are your details:</p>
-    <ul>
-      <li><strong>Phone:</strong> ${customer.phone}</li>
-      <li><strong>Email:</strong> ${customer.email}</li>
-    </ul>
-    <table border="1" cellpadding="8" cellspacing="0" style="border-collapse:collapse;">
-      <thead>
-        <tr><th>Item</th><th>Qty</th><th>Price</th></tr>
-      </thead>
-      <tbody>${rows}</tbody>
-    </table>
-    <p><strong>Total: $${totalPrice.toFixed(2)}</strong></p>
-    <p>We'll prepare your food shortly.<br/>— Food Order App</p>
-  `;
-}
-
 app.use(cors());
 app.use(express.json());
 
@@ -114,23 +84,17 @@ app.post('/api/order', async (req, res) => {
       from: `"${SMTP_FROM_NAME}" <${SMTP_USER}>`,
       to: customer.email.trim(),
       replyTo: customer.email.trim(),
-      subject: `Order confirmed — ${orderId}`,
-      text: `Hello ${customer.name},
-
-Thank you for your order!
-
-Order ID: ${orderId}
-Phone: ${customer.phone}
-Email: ${customer.email}
-
-Your items:
-${orderSummary}
-
-Total: $${Number(totalPrice).toFixed(2)}
-
-We'll prepare your food shortly.
-
-— Food Order App`,
+      subject: `🍽️ Order confirmed — ${orderId} | Food App`,
+      text: buildEmailText({
+        orderId,
+        customer: {
+          name: customer.name.trim(),
+          phone: customer.phone.trim(),
+          email: customer.email.trim(),
+        },
+        items,
+        totalPrice: Number(totalPrice),
+      }),
       html: buildEmailHtml({
         orderId,
         customer: {

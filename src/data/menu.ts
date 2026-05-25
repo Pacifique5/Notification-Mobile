@@ -4,7 +4,7 @@ export const MENU_ITEMS: FoodItem[] = [
   {
     id: '1',
     name: 'Margherita Pizza',
-    description: 'Fresh tomato, mozzarella, and basil',
+    description: 'Wood-fired crust, fresh tomato, mozzarella & basil',
     price: 12.99,
     emoji: '🍕',
     category: 'Main',

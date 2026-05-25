@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  ActivityIndicator,
   Alert,
   KeyboardAvoidingView,
   Platform,
@@ -13,12 +12,16 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { FormInput } from '../components/FormInput';
+import { GradientButton } from '../components/GradientButton';
+import { OrderSummaryCard } from '../components/OrderSummaryCard';
+import { ScreenHeader } from '../components/ScreenHeader';
 import { useCart } from '../context/CartContext';
 import {
   isEmailConfigured,
   sendOrderConfirmation,
 } from '../services/emailService';
 import { colors } from '../theme/colors';
+import { spacing } from '../theme/spacing';
 import { CustomerInfo, RootStackParamList } from '../types';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Checkout'>;
@@ -79,177 +82,115 @@ export function CheckoutScreen({ navigation }: Props) {
   };
 
   return (
-    <SafeAreaView style={styles.safe}>
-      <KeyboardAvoidingView
-        style={styles.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      >
-        <ScrollView
-          contentContainerStyle={styles.scroll}
-          keyboardShouldPersistTaps="handled"
+    <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
+      <ScreenHeader
+        title="Checkout"
+        subtitle="We'll email your confirmation instantly"
+        onBack={() => navigation.goBack()}
+      />
+      <View style={styles.safe}>
+        <KeyboardAvoidingView
+          style={styles.flex}
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         >
-          <Text style={styles.title}>Checkout</Text>
-          <Text style={styles.subtitle}>
-            Enter your details to receive an order confirmation by email
-          </Text>
-
-          <View style={styles.summary}>
-            <Text style={styles.summaryTitle}>Your order</Text>
-            {items.map((item) => (
-              <View key={item.id} style={styles.summaryRow}>
-                <Text style={styles.summaryItem}>
-                  {item.emoji} {item.name} x{item.quantity}
-                </Text>
-                <Text style={styles.summaryPrice}>
-                  ${(item.price * item.quantity).toFixed(2)}
-                </Text>
-              </View>
-            ))}
-            <View style={styles.divider} />
-            <View style={styles.summaryRow}>
-              <Text style={styles.totalLabel}>Total</Text>
-              <Text style={styles.totalValue}>${totalPrice.toFixed(2)}</Text>
-            </View>
-          </View>
-
-          <FormInput
-            label="Full name"
-            placeholder="John Doe"
-            value={name}
-            onChangeText={setName}
-            error={errors.name}
-            autoCapitalize="words"
-          />
-          <FormInput
-            label="Phone number"
-            placeholder="+1 555 123 4567"
-            value={phone}
-            onChangeText={setPhone}
-            error={errors.phone}
-            keyboardType="phone-pad"
-          />
-          <FormInput
-            label="Email"
-            placeholder="you@example.com"
-            value={email}
-            onChangeText={setEmail}
-            error={errors.email}
-            keyboardType="email-address"
-            autoCapitalize="none"
-            autoCorrect={false}
-          />
-
-          <Pressable
-            style={[styles.submitButton, loading && styles.submitDisabled]}
-            onPress={handlePlaceOrder}
-            disabled={loading}
+          <ScrollView
+            contentContainerStyle={styles.scroll}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
           >
-            {loading ? (
-              <ActivityIndicator color="#fff" />
-            ) : (
-              <Text style={styles.submitText}>Place order & send email</Text>
-            )}
-          </Pressable>
+            <OrderSummaryCard items={items} totalPrice={totalPrice} />
 
-          <Pressable style={styles.backButton} onPress={() => navigation.goBack()}>
-            <Text style={styles.backText}>← Back to menu</Text>
-          </Pressable>
-        </ScrollView>
-      </KeyboardAvoidingView>
+            <View style={styles.formSection}>
+              <Text style={styles.formTitle}>Your details</Text>
+              <Text style={styles.formHint}>
+                Order confirmation will be sent to your email
+              </Text>
+
+              <FormInput
+                label="Full name"
+                icon="👤"
+                placeholder="John Doe"
+                value={name}
+                onChangeText={setName}
+                error={errors.name}
+                autoCapitalize="words"
+              />
+              <FormInput
+                label="Phone number"
+                icon="📱"
+                placeholder="+1 555 123 4567"
+                value={phone}
+                onChangeText={setPhone}
+                error={errors.phone}
+                keyboardType="phone-pad"
+              />
+              <FormInput
+                label="Email"
+                icon="✉️"
+                placeholder="you@example.com"
+                value={email}
+                onChangeText={setEmail}
+                error={errors.email}
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoCorrect={false}
+              />
+            </View>
+
+            <GradientButton
+              label="Place order & send email"
+              onPress={handlePlaceOrder}
+              loading={loading}
+            />
+
+            <Pressable style={styles.backButton} onPress={() => navigation.goBack()}>
+              <Text style={styles.backText}>← Back to menu</Text>
+            </Pressable>
+          </ScrollView>
+        </KeyboardAvoidingView>
+      </View>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  safe: {
+  root: {
     flex: 1,
     backgroundColor: colors.background,
+  },
+  safe: {
+    flex: 1,
+    marginTop: -spacing.lg,
   },
   flex: {
     flex: 1,
   },
   scroll: {
-    padding: 20,
-    paddingBottom: 40,
+    padding: spacing.xl,
+    paddingBottom: spacing.xxxl,
   },
-  title: {
-    fontSize: 26,
+  formSection: {
+    marginBottom: spacing.xl,
+  },
+  formTitle: {
+    fontSize: 20,
     fontWeight: '800',
     color: colors.text,
+    marginBottom: spacing.xs,
   },
-  subtitle: {
+  formHint: {
     fontSize: 14,
     color: colors.textMuted,
-    marginTop: 6,
-    marginBottom: 24,
-    lineHeight: 20,
-  },
-  summary: {
-    backgroundColor: colors.surface,
-    borderRadius: 16,
-    padding: 16,
-    marginBottom: 24,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  summaryTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: colors.text,
-    marginBottom: 12,
-  },
-  summaryRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: 8,
-  },
-  summaryItem: {
-    fontSize: 14,
-    color: colors.text,
-    flex: 1,
-  },
-  summaryPrice: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: colors.text,
-  },
-  divider: {
-    height: 1,
-    backgroundColor: colors.border,
-    marginVertical: 12,
-  },
-  totalLabel: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: colors.text,
-  },
-  totalValue: {
-    fontSize: 18,
-    fontWeight: '800',
-    color: colors.primary,
-  },
-  submitButton: {
-    backgroundColor: colors.primary,
-    paddingVertical: 16,
-    borderRadius: 14,
-    alignItems: 'center',
-    marginTop: 8,
-  },
-  submitDisabled: {
-    opacity: 0.7,
-  },
-  submitText: {
-    color: '#fff',
-    fontSize: 17,
-    fontWeight: '700',
+    marginBottom: spacing.lg,
   },
   backButton: {
     alignItems: 'center',
-    marginTop: 20,
-    paddingVertical: 12,
+    marginTop: spacing.xl,
+    paddingVertical: spacing.md,
   },
   backText: {
-    color: colors.textMuted,
+    color: colors.textSecondary,
     fontSize: 15,
+    fontWeight: '600',
   },
 });
